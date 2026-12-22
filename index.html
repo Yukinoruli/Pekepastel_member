@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>ぺけぱす！ほー</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ja">
+  <!-- ▼ Google Fonts（Stick）の読み込み ▼ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stick&display=swap" rel="stylesheet">
+
+<!-- ▼ ページ全体のすべての文字に「Stick」を強制適用する設定 ▼ -->
+<style>
+  * {
+    font-family: 'Stick', sans-serif !important;
+  }
+</style>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamburger Menu Component</title>
+    <style>
+        /*  メニューで使用するカラー変数 */
+        :root {
+            --bg-color: #e8e8ff;       /* 淡いブルー */
+            --accent-pink: #fcaec6;    /* パステルピンク */
+            --text-ruli: #a1a1c8;      /* ブルーグレー */
+        }
+
+        /* 画面全体の動作確認用のスタイル（移植時は不要です） */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+        }
+
+        /* ハンバーガーメニューの仕組み */
+        .menu-checkbox {
+            display: none; /* チェックボックス自体は画面から隠す */
+        }
+
+        /* 三本線ボタンの配置とサイズ */
+        .menu-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            cursor: pointer;
+            z-index: 100;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        /* 三本線それぞれの棒のスタイル */
+        .menu-btn span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background-color: var(--text-ruli);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* 【開閉連動】ボタンがクリックされた（チェックが入った）ら「×」に変形 */
+        .menu-checkbox:checked ~ .menu-btn span:nth-child(1) {
+            transform: translateY(10px) rotate(45deg);
+        }
+        .menu-checkbox:checked ~ .menu-btn span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-checkbox:checked ~ .menu-btn span:nth-child(3) {
+            transform: translateY(-10px) rotate(-45deg);
+        }
+
+        /* 開くメニュー画面のベースデザイン */
+        .menu-content {
+            position: fixed;
+            top: 0;
+            right: -140%; /* 最初は画面の右外側に隠しておく */
+            width: 85%;
+            max-width: 340px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: -5px 0 25px rgba(132, 168, 205, 0.15);
+            z-index: 90;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            
+            /* 配置の設定 */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding: 70px 0 0 130px; 
+            gap: 20px; 
+            box-sizing: border-box;
+
+            /* 〰️〰️ 縦に「〜〜」とうねる特殊な切り抜きパス */
+            clip-path: path("M 340 0 L 110 0 C 70 80, 20 120, 95 200 C 170 280, 30 360, 90 480 C 150 600, 20 680, 100 780 C 180 880, 40 920, 80 1000 L 340 1000 Z");
+        }
+
+        /* 【開閉連動】チェックが入ったらメニューをスライドして画面内に表示 */
+        .menu-checkbox:checked ~ .menu-content {
+            right: 0;
+        }
+
+        /* メニュー内のリンク文字の装飾 */
+        .menu-content a {
+            color: var(--text-ruli);
+            text-decoration: none;
+            font-size: 0.95rem; 
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px 0;
+            white-space: nowrap; /* 文字を絶対に折り返さない設定 */
+        }
+
+        /* ホバーした時に文字の左側に小さな「×」が出る演出の初期状態 */
+        .menu-content a::before {
+            content: "×";
+            position: absolute;
+            left: -18px;
+            opacity: 0;
+            transition: all 0.3s;
+            color: var(--accent-pink);
+        }
+
+        /* マウスを乗せた（ホバーした）ときのアニメーション */
+        .menu-content a:hover {
+            color: var(--accent-pink);
+            transform: translateX(5px);
+        }
+
+        .menu-content a:hover::before {
+            opacity: 1; /* 「×」を表示 */
+        }
+    </style>
+</head>
+<body>
+
+    <!--  ハンバーガーメニューの開閉コントロール（隠しチェックボックス） -->
+    <input type="checkbox" id="menu-toggle" class="menu-checkbox">
+
+    <!-- 三本線のボタン -->
+    <label for="menu-toggle" class="menu-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <!-- 〰️〰️ スライドして現れるうねうねメニュー画面 -->
+    <nav class="menu-content">
+       <a href="https://yukinoruli.github.io/Pekepastel_home/">HOME</a>
+        <a href="https://yukinoruli.github.io/Pekepastel_about/">ぺけぱすについて</a>
+      <a href="#">メンバー紹介</a>
+      <a href="https://yukinoruli.github.io/Pekepastel_tell/">お知らせ</a>
+      <a href="https://yukinoruli.github.io/Pekepastel_TL/">タイムライン</a>
+      <a href="https://yukinoruli.github.io/Pekepastel_answer/">Q&A</a>
+      <a href="https://yukinoruli.github.io/Pekepastel_guideline/">ガイドライン</a> 
+    </nav>
+</body>
+  <!-- ▼ ここから下を </body> のすぐ上に追加してください ▼ -->
+
+<!-- 左上の「× × ×」ロゴ -->
+<div style="position: fixed; top: 20px; left: 25px; font-size: 50px; font-weight: bold; color: #D0BCFF; line-height: 1.2; z-index: 10;">
+  ×<br>×<br>×
+</div>
+
+
+<!-- ▲ ここまで ▲ -->
+<!-- ▼ 背景装飾：ページのその場所に固定される2つの白い輪っか ▼ -->
+<style>
+  @keyframes expandRing1 {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+  }
+  @keyframes expandRing2 {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+  }
+</style>
+
+<!-- ★ここを変更：fixed → absolute にしました！ -->
+<div style="position: absolute; top: 140px; right: -40px; width: 320px; height: 320px; pointer-events: none; z-index: -1; overflow: hidden;">
+
+  <!-- 1つ目の白い輪っか（○） -->
+  <div style="
+    position: absolute;
+    top: 0;
+    right: -0;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background-color: transparent;
+    box-sizing: border-box;
+    animation: expandRing1 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  "></div>
+
+  <!-- 2つ目の白い輪っか（○：少し斜め下にズラして重ねる） -->
+  <div style="
+    position: absolute;
+    top: 70px;
+    right: 0px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background-color: transparent;
+    box-sizing: border-box;
+    transform: scale(0);
+    animation: expandRing2 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+  "></div>
+
+</div>
+<!-- ▲ ここまで ▲ -->
+
+<!-- ▲ ここまで ▲ -->
+
+
+<!-- 中央のエモいイラスト枠（丸型） -->
+
+
+<!-- ▼ 背景装飾：ふんわり発光してきらめく星（✦・✧）7個セット ▼ -->
+<style>
+  @keyframes twinkleStar {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+</style>
+
+<!-- 1. 左上（大きめ・白） -->
+<div style="position: absolute; top: 85px; left: 80px; color: #ffffff; font-size: 24px; text-shadow: 0 0 8px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 3.2s infinite ease-in-out;">✦</div>
+
+<!-- 2. 左上（小さめ・白） -->
+<div style="position: absolute; top: 130px; left: 110px; color: #ffffff; font-size: 13px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 2.6s infinite ease-in-out 0.8s;">✧</div>
+
+<!-- 3. 右上・ハンバーガーメニューの下あたり（中くらい・ラベンダー） -->
+<div style="position: absolute; top: 105px; left: 300px; color: #D0BCFF; font-size: 20px; text-shadow: 0 0 8px rgba(208,188,255,0.9); pointer-events: none; z-index: -1; animation: twinkleStar 3.6s infinite ease-in-out 0.4s;">✦</div>
+
+<!-- 4. イラストの右下あたり（大きめ・白） -->
+<div style="position: absolute; top: 290px; left: 315px; color: #ffffff; font-size: 26px; text-shadow: 0 0 10px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 4.0s infinite ease-in-out 1.2s;">✦</div>
+
+<!-- 5. イラストの左下あたり（小さめ・白） -->
+<div style="position: absolute; top: 270px; left: 60px; color: #ffffff; font-size: 14px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 2.8s infinite ease-in-out 1.5s;">✧</div>
+
+<!-- 6. キャッチコピーの左下（中くらい・ラベンダー） -->
+<div style="position: absolute; top: 430px; left: 45px; color: #D0BCFF; font-size: 22px; text-shadow: 0 0 8px rgba(208,188,255,0.9); pointer-events: none; z-index: -1; animation: twinkleStar 3.4s infinite ease-in-out 0.6s;">✦</div>
+
+<!-- 7. キャッチコピーの右下（小さめ・白） -->
+<div style="position: absolute; top: 465px; left: 290px; color: #ffffff; font-size: 15px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 3.0s infinite ease-in-out 1.8s;">✧</div>
+  <!-- ▼ 追加分：左右・上下反転させたペアの星セット（今ある星のすぐ下に追加） ▼ -->
+
+<!-- 1'. 右上（大きめ・白） -->
+<div style="position: absolute; top: 150px; right: 75px; color: #ffffff; font-size: 24px; text-shadow: 0 0 8px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 3.3s infinite ease-in-out 0.3s;">✦</div>
+
+<!-- 2'. 右上（小さめ・白） -->
+<div style="position: absolute; top: 195px; right: 105px; color: #ffffff; font-size: 13px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 2.7s infinite ease-in-out 1.1s;">✧</div>
+
+<!-- 3'. 右真ん中・イラストの横あたり（中くらい・ラベンダー） -->
+<div style="position: absolute; top: 240px; right: 40px; color: #D0BCFF; font-size: 20px; text-shadow: 0 0 8px rgba(208,188,255,0.9); pointer-events: none; z-index: -1; animation: twinkleStar 3.7s infinite ease-in-out 0.7s;">✦</div>
+
+<!-- 4'. キャッチコピーの右下（大きめ・白） -->
+<div style="position: absolute; top: 490px; right: 65px; color: #ffffff; font-size: 26px; text-shadow: 0 0 10px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 4.1s infinite ease-in-out 1.4s;">✦</div>
+
+<!-- 5'. キャッチコピーのさらに下・右寄り（小さめ・白） -->
+<div style="position: absolute; top: 530px; right: 110px; color: #ffffff; font-size: 14px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 2.9s infinite ease-in-out 1.7s;">✧</div>
+
+<!-- 6'. 下のほう・真ん中より少し右（中くらい・ラベンダー） -->
+<div style="position: absolute; top: 580px; right: 140px; color: #D0BCFF; font-size: 22px; text-shadow: 0 0 8px rgba(208,188,255,0.9); pointer-events: none; z-index: -1; animation: twinkleStar 3.5s infinite ease-in-out 0.9s;">✦</div>
+
+<!-- 7'. 下のほう・左寄り（小さめ・白） -->
+<div style="position: absolute; top: 560px; left: 95px; color: #ffffff; font-size: 15px; text-shadow: 0 0 6px #ffffff; pointer-events: none; z-index: -1; animation: twinkleStar 3.1s infinite ease-in-out 2.0s;">✧</div>
+
+<!-- ▲ ここまで追加 ▲ -->
+
+<!-- ▲ ここまで ▲ -->
+
+
+<!-- ▼ キャッチコピー用（ここから） ▼ -->
+<!-- ▼ メンバー紹介専用デザイン＆スクロールアニメーション ▼ -->
+<style>
+  .fade-up-card {
+    opacity: 0;
+    transform: translateY(80px) scale(0.95);
+    transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .fade-up-card.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* 期生見出し（0期生・一輝生） */
+  .gen-title {
+    text-align: center;
+    margin: 45px 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #a1a1c8;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+  }
+  .gen-title::before,
+  .gen-title::after {
+    content: "";
+    height: 1.5px;
+    width: 45px;
+    background-color: #D0BCFF;
+    border-radius: 2px;
+  }
+
+  /* メンバーカード本体（--member-color で各メンバーの担当色が変わる！） */
+  .member-card {
+    --member-color: #D0BCFF;
+    background-color: rgba(255, 255, 255, 0.92);
+    border-radius: 24px;
+    padding: 26px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(161, 161, 200, 0.16);
+    border: 2px solid var(--member-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* カード上部の淡いカラー帯 */
+  .member-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 75px;
+    background-color: var(--member-color);
+    opacity: 0.25;
+    z-index: 0;
+  }
+
+  /* 立ち絵イラスト枠（あとから画像URLを入れる場所） */
+  .member-illust {
+    position: relative;
+    z-index: 1;
+    width: 185px;
+    height: 230px;
+    border-radius: 18px;
+    background-color: #ffffff;
+    border: 2px solid var(--member-color);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(161, 161, 200, 0.15);
+  }
+  .member-illust img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .coming-soon-text {
+    font-size: 11px;
+    color: var(--member-color);
+    letter-spacing: 0.12em;
+  }
+
+  /* 名前・肩書き */
+  .member-role {
+    font-size: 11px;
+    color: var(--member-color);
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+    font-weight: bold;
+  }
+  .member-name {
+    font-size: 20px;
+    color: #8b8bb5;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px dashed var(--member-color);
+    display: inline-block;
+  }
+
+  /* 一言メッセージ・プロフィール */
+  .member-bio {
+    font-size: 13px;
+    color: #a1a1c8;
+    line-height: 1.8;
+    margin: 0 0 16px;
+    max-width: 420px;
+  }
+
+  /* SNSリンクボタン */
+  .member-sns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .member-sns a {
+    background-color: var(--member-color);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 11.5px;
+    padding: 7px 18px;
+    border-radius: 20px;
+    box-shadow: 0 3px 10px rgba(161, 161, 200, 0.25);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .member-sns a:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+  }
+</style>
+
+<!-- ▼ ここからメンバー紹介ページの中身 ▼ -->
+<div style="max-width: 600px; margin: 0 auto; padding: 110px 25px 60px; position: relative; z-index: 5;">
+
+  <!-- ページタイトル -->
+  <div style="text-align: center; margin-bottom: 30px;">
+    <div style="font-size: 12px; letter-spacing: 0.25em; color: #D0BCFF; margin-bottom: 6px;">
+      MEMBER
+    </div>
+    <h1 style="
+      display: inline-block;
+      font-size: 24px;
+      color: #a1a1c8;
+      margin: 0;
+      padding: 0 16px 8px;
+      border-bottom: 2px solid #D0BCFF;
+      letter-spacing: 0.08em;
+    ">
+      <span style="color: #D0BCFF;">×</span> メンバー紹介
+    </h1>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- ★ 0期生セクション（5名） ★ -->
+  <!-- ========================================== -->
+  <div class="gen-title">
+    <span>✦</span> 0期生 <span>✦</span>
+  </div>
+
+  <!-- 1. 雪乃るり (#a3b5dd) -->
+  <div class="member-card fade-up-card" style="--member-color: #a3b5dd;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/rpgj1Wn3/wu-ti-2026nian10yue5ri-20-50-44.png" alt="雪乃るり" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">0期生</div>
+    <h2 class="member-name">雪乃るり</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> 雪のように舞い散りたい！ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： ✖️🪽</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： あたおか系天使界隈</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： やきたてのるりだよ</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.day/@Yukino_ruli" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 2. 甘宮ことね (#dda3c8) -->
+  <div class="member-card fade-up-card" style="--member-color: #dda3c8;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/XvDHMdf3/IMG-0844.jpg" alt="甘宮ことね" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">0期生</div>
+    <h2 class="member-name">甘宮ことね</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> “あなたに甘いひとときを“ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🎀✖️🫶</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： 主人キャンセル界隈</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span>  :  甘宮あるばむ</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://momosuki.f5.si/@Amamiya_Kotone503" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 3. 音音音音 (#dda3a3) -->
+  <div class="member-card fade-up-card" style="--member-color: #dda3a3;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/76sBk7SZ/20260831-1804-13b076a33e5859288e4bfd717c72959f.png" alt="音音音音" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">0期生</div>
+    <h2 class="member-name">音音音音</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> –私の描く絵であなたに笑顔を　あなたの言葉で私に笑顔を– <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🎵🎶</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： さうんどふれんど</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： さうんどろーいんぐ</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://draw.kuku.lu/p/otox4/" target="_blank" rel="noopener noreferrer">配信部屋</a>
+    </div>
+  </div>
+
+  <!-- 4. 夜空るな (#a3aedd) -->
+  <div class="member-card fade-up-card" style="--member-color: #a3aedd;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/q7fc2wxX/wu-ti-2026nian12yue23ri-01-02-58.png" alt="夜空るな" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">0期生</div>
+    <h2 class="member-name">夜空るな</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> みんなのゆるふわ癒し系水色担当🩵 <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🌧️🌟✖️</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： 夜空の観測者</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： 月からの贈り物</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://noc.ski/@jz" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 5. 白麦はに (#ddbea3) -->
+  <div class="member-card fade-up-card" style="--member-color: #ddbea3;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/yxC250KP/irasuto-20260829.png" alt="白麦はに" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">0期生</div>
+    <h2 class="member-name">白麦はに</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> 今日もパン屋開店中！ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🍞🍯</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： パンの耳</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： パンの焼き目</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.limia-branks.jp/@Silamugi_hani" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- ★ 一輝生セクション（5名） ★ -->
+  <!-- ========================================== -->
+  <div class="gen-title">
+    <span>✦</span> 一輝生 <span>✦</span>
+  </div>
+
+  <!-- 6. 一ノ瀬奏 (#a3b5dd) -->
+  <div class="member-card fade-up-card" style="--member-color: #a3b5dd;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/4NWsKFZv/wu-ti-2026nian12yue23ri-01-02-58-1.png" alt="一ノ瀬奏" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">一輝生</div>
+    <h2 class="member-name">一ノ瀬奏</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> どこかからやってきた、『一ノ瀬奏』と申します〜！ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🎧🩹</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： かな民</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： 音楽からの贈り物</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.day/@Sigure1128" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 7. 星残ほま。 (#dda3c8) -->
+  <div class="member-card fade-up-card" style="--member-color: #dda3c8;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/sXrtHpsh/wu-ti-2026nian12yue23ri-01-02-58-3.png" alt="星残ほま。" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">一輝生</div>
+    <h2 class="member-name">星残ほま。</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> ほま。です！よろしくお願いします！ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 💫🎨💛</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： ほまりすなー。</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： ほまの宝物。</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.day/@homa" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 8. 本屋栞 (#a3ddbc) -->
+  <div class="member-card fade-up-card" style="--member-color: #a3ddbc;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/4Ndj04kb/wu-ti-2026nian12yue23ri-01-02-58-2.png" alt="本屋栞" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">一輝生</div>
+    <h2 class="member-name">本屋栞</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> 貴方の心の本棚、 栞がいっぱいにしてあげる！<span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 📚🔖</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： 来館者さん</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： 本屋の絵画🖼️</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.day/@Honyanosiorin1101" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+  <!-- 9. 羽未星まどか (#a3aedd) -->
+  <div class="member-card fade-up-card" style="--member-color: #a3aedd;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/brFVPbcb/wu-ti-2026nian12yue23ri-01-02-58-5.png" alt="羽未星まどか" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">一輝生</div>
+    <h2 class="member-name">羽未星まどか</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> 青春絶対🫵︎‼️あなたの近くの美人アイドル🫶 <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： 🐳🌊</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： まどとも</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： まどかの肖像画</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey-square.net/@MADOKAAA" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+  <!-- 10. リモコン (#b7b7b7) -->
+  <div class="member-card fade-up-card" style="--member-color: #b7b7b7;">
+    <div class="member-illust">
+      <img src="https://i.postimg.cc/vBY06XGq/wu-ti-2026nian12yue23ri-01-02-58-4.png" alt="リモコン" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <span class="coming-soon-text" style="display:none;">✦ COMING SOON ✦</span>
+    </div>
+    <div class="member-role">一輝生</div>
+    <h2 class="member-name">リモコン</h2>
+    <p class="member-bio">
+          <div class="member-bio" style="text-align: left; width: 100%; max-width: 320px;">
+      <!-- キャッチコピー -->
+      <div style="text-align: center; margin-bottom: 12px; font-weight: bold; color: #8b8bb5;">
+        <span style="color: var(--member-color);">✦</span> 大体食べてるかしゃべってるリモコンです！ <span style="color: var(--member-color);">✦</span>
+      </div>
+
+      <!-- FM・FN・FA（ラベルだけ自動で担当カラーになります！） -->
+      <div style="background-color: #f8f8ff; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+        <div><span style="color: var(--member-color); font-weight: bold;">FM</span> ： ®️🕹️☀️</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FN</span> ： リモコンの大事なネジ達</div>
+        <div><span style="color: var(--member-color); font-weight: bold;">FA</span> ： リモコン大歓喜案件</div>
+      </div>
+    </div>
+
+    </p>
+    <div class="member-sns">
+      <a href="https://misskey.day" target="_blank" rel="noopener noreferrer">Misskey</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ▼ スクロール連動出現スクリプト ▼ -->
+<script>
+  const fadeCards = document.querySelectorAll('.fade-up-card');
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+      }
+    });
+  }, {
+    threshold: 0.25
+  });
+
+  fadeCards.forEach(card => cardObserver.observe(card));
+</script>
+<!-- ▲ メンバー紹介ページの中身ここまで ▲ -->
+
+<!-- ▲ キャッチコピー用（ここまで） ▲ -->
+<!-- グループについて（見出し＋下線） -->
+
+  
+
+
+<!-- ▲ ここまで追加 ▲ -->
+ <!-- ▼ タッチで大きな白い「×」が謎の間なしでころんと降ってくる仕掛け ▼ -->
+<style>
+  @keyframes koronCross {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.85) rotate(-10deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 85px) scale(0.95) rotate(75deg);
+    }
+  }
+  .click-cross {
+    position: fixed;
+    color: #ffffff;
+    font-size: 42px;
+    font-weight: bold;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    z-index: 9999;
+    text-shadow: 0 2px 10px rgba(208, 188, 255, 0.9);
+    animation: koronCross 0.95s ease-out forwards;
+  }
+</style>
+
+<script>
+  document.addEventListener('pointerdown', function(e) {
+    const cross = document.createElement('span');
+    cross.textContent = '×';
+    cross.className = 'click-cross';
+
+    cross.style.left = e.clientX + 'px';
+    cross.style.top = e.clientY + 'px';
+
+    document.body.appendChild(cross);
+
+    setTimeout(() => {
+      cross.remove();
+    }, 950);
+  });
+</script>
+<!-- ▲ ここまで ▲ -->
+
+ <!-- こゆことよ-->
+  
+
+<script>
+  document.addEventListener('pointerdown', function(e) {
+    const cross = document.createElement('span');
+    cross.textContent = '×';
+    cross.className = 'click-cross';
+
+    // タッチしたちょうどその位置に出す
+    cross.style.left = e.clientX + 'px';
+    cross.style.top = e.clientY + 'px';
+
+    document.body.appendChild(cross);
+
+    setTimeout(() => {
+      cross.remove();
+    }, 1100);
+  });
+</script>
+<!-- ▲ ここまで ▲ -->
+<!-- ▼ ダブルタップで「×」と「✦」がふわっと広がり落ちる仕掛け（ここだけ） ▼ -->
+<style>
+  @keyframes fallConfetti {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0deg) scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--spread-x), 130px) rotate(220deg) scale(0.9);
+    }
+  }
+  .confetti-item {
+    position: fixed;
+    font-weight: bold;
+    pointer-events: none;
+    user-select: none;
+    z-index: 9999;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    animation: fallConfetti 1.1s ease-out forwards;
+  }
+</style>
+
+<script>
+  let lastTapTime = 0;
+  document.addEventListener('pointerdown', function(e) {
+    const now = Date.now();
+    if (now - lastTapTime < 300) {
+      const symbols = ['×', '✦', '✧'];
+      const colors = ['#ffffff', '#D0BCFF'];
+
+      for (let i = 0; i < 10; i++) {
+        const item = document.createElement('span');
+        item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        item.className = 'confetti-item';
+        item.style.color = colors[Math.floor(Math.random() * colors.length)];
+        item.style.fontSize = (Math.floor(Math.random() * 12) + 14) + 'px';
+        item.style.left = e.clientX + 'px';
+        item.style.top = e.clientY + 'px';
+
+        const spreadX = (Math.random() - 0.5) * 140;
+        item.style.setProperty('--spread-x', spreadX + 'px');
+
+        document.body.appendChild(item);
+        setTimeout(() => item.remove(), 1100);
+      }
+    }
+    lastTapTime = now;
+  });
+</script>
+<!-- ▲ ここまで ▲ -->
+
+<!-- ▲ ここまで追加 ▲ -->
+<!-- ▼ 一番下のフッター（外枠なし・自作アイコン大きめ表示版） ▼ -->
+<footer style="
+  background-color: #9b9cbd;
+  color: #ffffff;
+  text-align: center;
+  padding: 45px 15px 45px;
+  margin-top: 60px;
+  position: relative;
+  z-index: 10;
+">
+
+  <!-- グループ名 -->
+  <div style="font-size: 26px; font-weight: bold; letter-spacing: 0.12em; margin-bottom: 4px;">
+    ×ぱすてる
+  </div>
+  <div style="font-size: 11px; letter-spacing: 0.25em; opacity: 0.85; margin-bottom: 30px;">
+    PEKE PASTEL
+  </div>
+
+  <!-- 4つのアイコンリンク（外枠なし・大きめサイズ） -->
+  <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; margin-bottom: 32px;">
+
+    <!-- ★ 1. Misskey ★ -->
+    <a href="https://misskey-square.net/@Pekepastel" target="_blank" rel="noopener noreferrer" style="
+      display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #ffffff;
+    ">
+      <img src="https://i.postimg.cc/XYJ9GTGZ/wu-ti-2026nian12yue19ri-18-23-45.png" alt="Misskey" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 6px;">
+      <span style="font-size: 11px; letter-spacing: 0.05em; opacity: 0.9;">Misskey</span>
+    </a>
+
+    <!-- ★ 2. ZERO本部 ★ -->
+    <a href="https://kuku.lu/p118a46378" target="_blank" rel="noopener noreferrer" style="
+      display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #ffffff;
+    ">
+      <img src="https://i.postimg.cc/8CZ3B8tp/wu-ti-2026nian12yue19ri-18-23-45.png" alt="ZERO本部" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 6px;">
+      <span style="font-size: 11px; letter-spacing: 0.05em; opacity: 0.9;">ZERO本部</span>
+    </a>
+
+    <!-- ★ 3. 一輝生本部 ★ -->
+    <a href="https://kuku.lu/p11803b8e7" target="_blank" rel="noopener noreferrer" style="
+      display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #ffffff;
+    ">
+      <img src="https://i.postimg.cc/024LhqsR/wu-ti-2026nian12yue19ri-18-23-45.png" alt="一輝生本部" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 6px;">
+      <span style="font-size: 11px; letter-spacing: 0.05em; opacity: 0.9;">一輝生本部</span>
+    </a>
+
+    <!-- ★ 4. 配信部屋 ★ -->
+    <a href="https://kuku.lu/p168f2b96d" target="_blank" rel="noopener noreferrer" style="
+      display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #ffffff;
+    ">
+      <img src="https://i.postimg.cc/NjfZyfkj/wu-ti-2026nian12yue19ri-18-23-45-1.png" alt="配信部屋" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 6px;">
+      <span style="font-size: 11px; letter-spacing: 0.05em; opacity: 0.9;">配信部屋</span>
+    </a>
+
+  </div>
+
+  <!-- 一番下のコピーライト -->
+  <div style="font-size: 11px; opacity: 0.75; letter-spacing: 0.08em;">
+    © ×ぱすてる
+  </div>
+
+</footer>
+<!-- ▲ フッターここまで ▲ -->
+
+
+<!-- ▲ フッターここまで ▲ -->
+
+</html>
+    
+  </body>
+  
+</html>
